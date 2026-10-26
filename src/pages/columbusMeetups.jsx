@@ -86,13 +86,17 @@ const meetupList = [{
   url: 'https://www.meetup.com/columbus-code-and-coffee/',
   topics: 'All Tech, Collaborate, Presentations, Networking'
 }, {
-  name: 'Columbus Unity User Group',
-  url: 'https://www.meetup.com/columbus-unity-user-group/',
-  topics: 'Unity, Gaming, VR'
-}, {
   name: 'Columbus Ruby Brigade',
   url: 'https://www.meetup.com/columbusrb/',
   topics: 'Ruby'
+}, {
+  name: 'Columbus Splunk User Group',
+  url: 'https://usergroups.splunk.com/columbus-splunk-user-group/',
+  topics: 'Splunk'
+}, {
+  name: 'Columbus Unity User Group',
+  url: 'https://www.meetup.com/columbus-unity-user-group/',
+  topics: 'Unity, Gaming, VR'
 }, {
   name: 'DevOps Columbus',
   url: 'https://www.meetup.com/devops-columbus/',
@@ -101,6 +105,10 @@ const meetupList = [{
   name: 'The Central Ohio Gamedev Group',
   url: 'https://www.meetup.com/the-cogg/',
   topics: 'Game Development'
+}, {
+  name: 'Vibe Coders Columbus',
+  url: 'https://luma.com/vibecoderscolumbus',
+  topics: 'Vibe Coding w/ Quality and Value'
 }, {
   name: 'WebDev Columbus',
   url: 'https://www.meetup.com/webdev-columbus/',
