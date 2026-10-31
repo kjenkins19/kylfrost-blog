@@ -50,11 +50,15 @@ const meetupList = [{
   url: 'https://www.meetup.com/central-ohio-azure/',
   topics: 'Azure, Cloud, DevOps'
 }, {
+  name: 'Central Ohio Gamedev Group',
+  url: 'https://www.meetup.com/the-cogg/',
+  topics: 'Game Development'
+}, {
   name: 'Central Ohio .NET Developer\'s Group (CONDG)',
   url: 'https://www.meetup.com/central-ohio-net-developers-group-condg/',
   topics: '.NET, Microsoft Technologies'
 }, {
-  name: 'The Central Ohio Python Users Group',
+  name: 'Central Ohio Python Users Group',
   url: 'https://www.meetup.com/central-ohio-python-users-group/',
   topics: 'Python'
 }, {
@@ -102,9 +106,9 @@ const meetupList = [{
   url: 'https://www.meetup.com/devops-columbus/',
   topics: 'DevOps, Cloud, AWS, Azure'
 }, {
-  name: 'The Central Ohio Gamedev Group',
-  url: 'https://www.meetup.com/the-cogg/',
-  topics: 'Game Development'
+  name: 'ProductTank Columbus',
+  url: 'https://www.meetup.com/producttank-columbus/',
+  topics: 'Product, Product Management'
 }, {
   name: 'Vibe Coders Columbus',
   url: 'https://luma.com/vibecoderscolumbus',
