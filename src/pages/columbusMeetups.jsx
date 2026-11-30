@@ -62,6 +62,10 @@ const meetupList = [{
   url: 'https://www.meetup.com/central-ohio-python-users-group/',
   topics: 'Python'
 }, {
+  name: 'Central Ohio Radio Enthusiast (CORE)',
+  url: 'https://core.radio/',
+  topics: 'Radio Hobbies'
+}, {
   name: 'Christians in Tech - Columbus',
   url: 'https://www.meetup.com/citcbus/',
   topics: 'Service Projects, Any Tech'
