@@ -110,6 +110,10 @@ const meetupList = [{
   url: 'https://www.meetup.com/columbus-unity-user-group/',
   topics: 'Unity, Gaming, VR'
 }, {
+  name: 'East Columbus Maker Meetup',
+  url: 'https://eastcolumbusmakermeetup.org/',
+  topics: 'Maker, Hardware'
+}, {
   name: 'DevOps Columbus',
   url: 'https://www.meetup.com/devops-columbus/',
   topics: 'DevOps, Cloud, AWS, Azure'
