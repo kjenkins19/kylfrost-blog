@@ -94,6 +94,10 @@ const meetupList = [{
   url: 'https://www.meetup.com/columbus-code-and-coffee/',
   topics: 'All Tech, Collaborate, Presentations, Networking'
 }, {
+  name: 'Columbus Hardware Meetup',
+  url: 'https://luma.com/cbus-hardware-meetup',
+  topics: 'hardware'
+}, {
   name: 'Columbus Ruby Brigade',
   url: 'https://www.meetup.com/columbusrb/',
   topics: 'Ruby'
