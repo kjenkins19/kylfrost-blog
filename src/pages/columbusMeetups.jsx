@@ -129,6 +129,10 @@ const meetupList = [{
   name: 'WebDev Columbus',
   url: 'https://www.meetup.com/webdev-columbus/',
   topics: 'Web'
+}, {
+  name: 'Women in Agile Columbus OH',
+  url: 'https://www.meetup.com/wia-columbus/',
+  topics: 'Agile'
 }];
 
 const orgList = [{
