@@ -37,6 +37,7 @@ All blog posts must follow this structure:
 export const title = "Your Blog Post Title";
 export const date = "YYYY-MM-DD";
 export const description = "Brief description for previews and SEO";
+export const rawLink = "/raw/your-raw-post/"; // Optional: links to the original raw post under src/blogs/raw/
 
 # Your Blog Post Title
 

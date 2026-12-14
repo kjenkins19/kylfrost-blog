@@ -30,6 +30,7 @@ const CONFIG = {
   distDir: path.join(__dirname, 'dist'),
   publicDir: path.join(__dirname, 'public'),
   blogsDir: path.join(__dirname, 'src', 'blogs'),
+  rawBlogsDir: path.join(__dirname, 'src', 'blogs', 'raw'),
   pagesDir: path.join(__dirname, 'src', 'pages'),
   secretsDir: path.join(__dirname, 'secrets'),
   componentsDir: path.join(__dirname, 'src', 'components'),
@@ -110,29 +111,30 @@ const processClientJs = async () => {
 };
 
 // MDX Blog Processing
-const processMdxBlogs = async () => {
-  console.log('📝 Processing MDX blogs...');
+const processMdxDirectory = async (dirPath, outputSubdir) => {
+  if (!fs.existsSync(dirPath)) {
+    return [];
+  }
 
-  const blogFiles = fs.readdirSync(CONFIG.blogsDir).filter(file => file.endsWith('.mdx'));
+  const blogFiles = fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.mdx'))
+    .map((entry) => entry.name);
+
   const blogs = [];
 
   for (const file of blogFiles) {
-    const filePath = path.join(CONFIG.blogsDir, file);
+    const filePath = path.join(dirPath, file);
     const content = fs.readFileSync(filePath, 'utf8');
 
-    // Extract metadata using MDX evaluate
-    let metadata = {};
     // Use MDX evaluate to get all exports from the MDX file
-    const { default: MDXContent, ...exports } = await evaluate(content, {
+    const { default: MDXContent, ...metadata } = await evaluate(content, {
       ...React,
       Fragment: React.Fragment,
       jsx: React.createElement,
       jsxs: React.createElement,
       baseUrl: path.dirname(filePath),
     });
-
-    // The exports object contains all the exported constants
-    metadata = exports;
 
     // Compile MDX to program format
     const compiled = await compile(content, {
@@ -152,96 +154,56 @@ const processMdxBlogs = async () => {
     blogs.push(blogData);
 
     // Create individual blog page
-    await createBlogPage(blogData);
+    await createBlogPage(blogData, outputSubdir);
   }
 
+  return blogs;
+};
+
+const processMdxBlogs = async () => {
+  console.log('📝 Processing MDX blogs...');
+  const blogs = await processMdxDirectory(CONFIG.blogsDir, 'blogs');
   console.log(`✅ Processed ${blogs.length} blog posts`);
   return blogs.sort((a, b) => new Date(b.date) - new Date(a.date));
 };
 
+const processRawMdxBlogs = async () => {
+  console.log('📝 Processing raw MDX blogs...');
+  const rawBlogs = await processMdxDirectory(CONFIG.rawBlogsDir, 'raw');
+  console.log(`✅ Processed ${rawBlogs.length} raw blog posts`);
+  return rawBlogs;
+};
+
 // Create individual blog page
-const createBlogPage = async (blog) => {
-  const blogDir = path.join(CONFIG.distDir, 'blogs', blog.slug);
+const createBlogPage = async (blog, outputSubdir = 'blogs') => {
+  const blogDir = path.join(CONFIG.distDir, outputSubdir, blog.slug);
   ensureDir(blogDir);
 
+  const tempPrefix = `${outputSubdir}-${blog.slug}`;
+
   // Create temporary MDX component file
-  const tempMdxPath = path.join(CONFIG.distDir, `temp-mdx-${blog.slug}.js`);
+  const tempMdxPath = path.join(CONFIG.distDir, `temp-mdx-${tempPrefix}.js`);
   fs.writeFileSync(tempMdxPath, blog.compiled);
 
   // Create a temporary component file for the blog
-  const tempComponentPath = path.join(CONFIG.distDir, `temp-blog-${blog.slug}.js`);
+  const tempComponentPath = path.join(CONFIG.distDir, `temp-blog-${tempPrefix}.js`);
 
   const componentCode = `
 import React from 'react';
-import { MDXProvider } from '@mdx-js/react';
-import Layout from '../src/components/Layout.jsx';
-import MDXContent from './temp-mdx-${blog.slug}.js';
-
-const mdxComponents = {
-  h1: (props) => React.createElement('h1', { className: 'prose text-3xl font-bold mb-6 text-black', ...props }),
-  h2: (props) => React.createElement('h2', { className: 'prose text-2xl font-semibold mb-4 text-black', ...props }),
-  h3: (props) => React.createElement('h3', { className: 'prose text-xl font-medium mb-3 text-black', ...props }),
-  p: (props) => React.createElement('p', { className: 'prose mb-4 text-gray-800 leading-relaxed', ...props }),
-  a: (props) => React.createElement('a', { className: 'prose text-primary hover:text-primary-dark underline', ...props }),
-  ul: (props) => React.createElement('ul', { className: 'prose list-disc pl-6 mb-4', ...props }),
-  ol: (props) => React.createElement('ol', { className: 'prose list-decimal pl-6 mb-4', ...props }),
-  li: (props) => React.createElement('li', { className: 'prose mb-1', ...props }),
-  blockquote: (props) => React.createElement('blockquote', { className: 'prose border-l-4 border-primary-light pl-4 italic text-gray-700 mb-4', ...props }),
-  code: (props) => {
-    // Inline code (no className means it's inline)
-    if (!props.className) {
-      return React.createElement('code', { 
-        className: 'prose bg-gray-100 px-1 py-0.5 rounded text-sm font-mono text-red-600',
-        ...props 
-      });
-    }
-    return React.createElement('code', props);
-  },
-  pre: (props) => React.createElement('pre', { className: 'prose bg-gray-900 text-white p-4 rounded-lg overflow-x-auto mb-4', ...props }),
-};
+import BlogPost from '../src/components/BlogPost.jsx';
+import MDXContent from './temp-mdx-${tempPrefix}.js';
 
 const BlogPage = () => {
-  return React.createElement(Layout, {
-    title: "${blog.title} - Kyle Jenkins",
-    description: "${blog.description}"
-  }, React.createElement('article', { className: 'prose max-w-4xl mx-auto' },
-    React.createElement('header', { className: 'mb-8 pb-8 border-b border-gray-200' },
-      React.createElement('h1', { className: 'text-3xl md:text-4xl font-bold text-black mb-4' }, "${blog.title}"),
-      React.createElement('div', { className: 'flex items-center text-gray-600' },
-        React.createElement('time', { dateTime: "${blog.date}" }, new Date("${blog.date}").toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        }))
-      )
-    ),
-    React.createElement('div', { className: 'prose max-w-none' },
-      React.createElement(MDXProvider, { components: mdxComponents },
-        React.createElement(MDXContent, {})
-      )
-    ),
-    React.createElement('footer', { className: 'mt-12 pt-8 border-t border-gray-200' },
-      React.createElement('div', { className: 'text-center' },
-        React.createElement('a', { 
-          href: '/blogs/',
-          className: 'inline-flex items-center text-primary hover:text-primary-dark font-medium transition-colors duration-200'
-        }, 
-          React.createElement('svg', {
-            className: 'mr-1 w-4 h-4',
-            fill: 'none',
-            stroke: 'currentColor',
-            viewBox: '0 0 24 24'
-          }, React.createElement('path', {
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-            strokeWidth: 2,
-            d: 'M15 19l-7-7 7-7'
-          })),
-          'Back to All Posts'
-        )
-      )
-    )
-  ));
+  return React.createElement(
+    BlogPost,
+    {
+      title: ${JSON.stringify(blog.title)},
+      description: ${JSON.stringify(blog.description)},
+      date: ${JSON.stringify(blog.date)},
+      rawLink: ${JSON.stringify(blog.rawLink || null)}
+    },
+    React.createElement(MDXContent, {})
+  );
 };
 
 export default BlogPage;
@@ -273,7 +235,7 @@ export default BlogPage;
     fs.writeFileSync(path.join(blogDir, 'index.html'), `<!DOCTYPE html>${html}`);
 
   } catch (error) {
-    console.error(`❌ Error creating blog page for ${blog.slug}:`, error);
+    console.error(`❌ Error creating blog page for ${outputSubdir}/${blog.slug}:`, error);
   } finally {
     // Clean up temp files
     if (fs.existsSync(tempComponentPath)) {
@@ -427,7 +389,10 @@ const startDevServer = () => {
         pathname += 'index.html';
       }
 
-      const filePath = path.join(CONFIG.distDir, pathname);
+      let filePath = path.join(CONFIG.distDir, pathname);
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
+      }
 
       if (fs.existsSync(filePath)) {
         const ext = path.extname(filePath);
@@ -473,19 +438,20 @@ const buildStatic = async () => {
   }
 
   try {
-    // Process CSS
-    await processCss();
-
     // Process client-side JavaScript
     await processClientJs();
 
-    // Process blogs
+    // Process blogs and raw blogs
     const blogs = await processMdxBlogs();
+    await processRawMdxBlogs();
 
     const readyBlogs = blogs.filter((blog) => blog.draft !== true);
 
     // Create static pages
     await createStaticPages(readyBlogs);
+
+    // Process CSS after HTML generation so Tailwind scans generated output too
+    await processCss();
 
     console.log('✅ Static files rebuilt successfully!');
 
@@ -511,19 +477,20 @@ const build = async () => {
   }
 
   try {
-    // Process CSS
-    await processCss();
-
     // Process client-side JavaScript
     await processClientJs();
 
-    // Process blogs
+    // Process blogs and raw blogs
     const blogs = await processMdxBlogs();
+    await processRawMdxBlogs();
 
     const readyBlogs = blogs.filter((blog) => blog.draft !== true);
 
     // Create static pages
     await createStaticPages(readyBlogs);
+
+    // Process CSS after HTML generation so Tailwind scans generated output too
+    await processCss();
 
     console.log('🎉 Build completed successfully!');
 
